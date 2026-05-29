@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SYAHZANI — Future Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05060a;
+    --bg-2:#0a0c14;
+    --ink:#e9ecf3;
+    --muted:#8189a3;
+    --accent:#9bff4a;
+    --accent-2:#5cf2ff;
+    --accent-3:#c084fc;
+    --line:rgba(255,255,255,0.08);
+    --glass:rgba(255,255,255,0.04);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+  body{cursor:none}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+
+  /* Custom Cursor */
+  .cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:transform 0.15s ease-out;left:0;top:0}
+  .cursor-ring{position:fixed;width:40px;height:40px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:9998;transition:transform 0.3s ease-out, width 0.3s, height 0.3s;left:0;top:0;opacity:0.6}
+
+  /* Noise + grid background */
+  .bg-grid{position:fixed;inset:0;background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:64px 64px;z-index:0;pointer-events:none;mask-image:radial-gradient(ellipse at center, black 30%, transparent 80%);}
+  .bg-noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.04;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+  .orb{position:fixed;border-radius:50%;filter:blur(120px);opacity:0.5;pointer-events:none;z-index:0;transition:transform 0.3s ease-out}
+  .orb-1{width:500px;height:500px;background:radial-gradient(circle,#9bff4a 0%,transparent 70%);top:-100px;left:-100px}
+  .orb-2{width:600px;height:600px;background:radial-gradient(circle,#5cf2ff 0%,transparent 70%);top:40%;right:-200px}
+  .orb-3{width:400px;height:400px;background:radial-gradient(circle,#c084fc 0%,transparent 70%);bottom:0;left:30%}
+
+  /* Nav */
+  nav{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(10,12,20,0.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:100px;padding:10px 14px;display:flex;align-items:center;gap:8px}
+  nav .logo{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.15em;padding:0 14px;color:var(--accent)}
+  nav a.nav-link{font-size:13px;color:var(--muted);padding:8px 14px;border-radius:100px;transition:all 0.3s;font-weight:500}
+  nav a.nav-link:hover{color:var(--ink);background:rgba(255,255,255,0.06)}
+  nav .cta{background:var(--accent);color:#0a0c14;padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;transition:transform 0.3s}
+  nav .cta:hover{transform:scale(1.05)}
+
+  /* Status bar */
+  .status-bar{position:fixed;top:24px;right:24px;z-index:99;display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);background:rgba(10,12,20,0.6);backdrop-filter:blur(20px);padding:10px 14px;border-radius:100px;border:1px solid var(--line)}
+  .status-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(155,255,74,0.6)}50%{opacity:0.6;box-shadow:0 0 0 8px rgba(155,255,74,0)}}
+
+  .container{max-width:1400px;margin:0 auto;padding:0 32px;position:relative;z-index:2}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;align-items:center;position:relative;padding-top:120px;padding-bottom:80px}
+  .hero-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:60px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+  .hero-meta span{display:flex;align-items:center;gap:6px}
+  .hero-title{font-size:clamp(48px,9vw,140px);line-height:0.95;font-weight:500;letter-spacing:-0.04em;margin-bottom:40px;will-change:transform}
+  .hero-title .word{display:inline-block;transition:transform 0.6s cubic-bezier(.2,.7,.1,1)}
+  .hero-title .italic{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
+  .hero-title .stroke{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+  .hero-bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:60px;align-items:end;margin-top:40px}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:10px}
+  .tag{padding:8px 16px;border:1px solid var(--line);border-radius:100px;font-size:12px;color:var(--muted);background:var(--glass);backdrop-filter:blur(10px);transition:all 0.3s;font-family:'JetBrains Mono',monospace}
+  .tag:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+  .hero-desc{font-size:15px;line-height:1.6;color:var(--muted);max-width:380px}
+  .scroll-indicator{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.2em;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrolldown 2s infinite}
+  @keyframes scrolldown{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* Marquee */
+  .marquee{padding:30px 0;border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;background:rgba(10,12,20,0.4);backdrop-filter:blur(10px);position:relative;z-index:2}
+  .marquee-track{display:inline-flex;animation:marquee 30s linear infinite;gap:48px}
+  .marquee-item{font-size:clamp(40px,6vw,80px);font-family:'Instrument Serif',serif;font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.3);letter-spacing:-0.02em;display:flex;align-items:center;gap:48px}
+  .marquee-item::after{content:"✦";color:var(--accent);-webkit-text-stroke:0;font-style:normal;font-size:24px}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* Section header */
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;flex-wrap:wrap;gap:20px}
+  .section-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+  .section-label::before{content:"";width:24px;height:1px;background:var(--accent)}
+  .section-title{font-size:clamp(36px,5vw,72px);font-weight:500;line-height:1;letter-spacing:-0.03em;margin-top:14px}
+  .section-title .italic{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--accent)}
+
+  /* About */
+  .about{padding:140px 0;position:relative}
+  .about-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;align-items:center}
+  .about-img{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line);will-change:transform}
+  .about-img::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(155,255,74,0.15),transparent 50%,rgba(92,242,255,0.15));z-index:2;pointer-events:none}
+  .about-img-inner{width:100%;height:100%;background:linear-gradient(135deg,#1a1d2e 0%,#0a0c14 100%);display:flex;align-items:center;justify-content:center;position:relative}
+  .about-img svg{width:60%;height:60%;opacity:0.6}
+  .about-img .corner{position:absolute;width:24px;height:24px;border:1px solid var(--accent);z-index:3}
+  .about-img .corner.tl{top:16px;left:16px;border-right:none;border-bottom:none}
+  .about-img .corner.tr{top:16px;right:16px;border-left:none;border-bottom:none}
+  .about-img .corner.bl{bottom:16px;left:16px;border-right:none;border-top:none}
+  .about-img .corner.br{bottom:16px;right:16px;border-left:none;border-top:none}
+  .about-img .badge{position:absolute;bottom:24px;left:24px;background:rgba(10,12,20,0.8);backdrop-filter:blur(10px);padding:8px 14px;border-radius:100px;border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);z-index:3;display:flex;align-items:center;gap:6px}
+  .about-content h3{font-size:clamp(28px,3.5vw,48px);line-height:1.15;font-weight:500;letter-spacing:-0.02em;margin-bottom:24px}
+  .about-content h3 .italic{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent-2)}
+  .about-content p{font-size:16px;line-height:1.7;color:var(--muted);margin-bottom:20px}
+  .resume-btn{display:inline-flex;align-items:center;gap:14px;margin-top:24px;padding:16px 28px;border:1px solid var(--line);border-radius:100px;font-size:14px;font-weight:500;background:var(--glass);transition:all 0.3s;backdrop-filter:blur(10px)}
+  .resume-btn:hover{background:var(--accent);color:#0a0c14;border-color:var(--accent);transform:translateY(-2px)}
+  .resume-btn .arrow{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#0a0c14;display:grid;place-items:center;transition:transform 0.3s}
+  .resume-btn:hover .arrow{background:#0a0c14;color:var(--accent);transform:rotate(-45deg)}
+
+  /* Works */
+  .works{padding:140px 0;position:relative}
+  .works-grid{display:flex;flex-direction:column;gap:24px}
+  .work-card{position:relative;border:1px solid var(--line);border-radius:24px;padding:32px;background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(255,255,255,0.005));backdrop-filter:blur(10px);overflow:hidden;transition:all 0.5s cubic-bezier(.2,.7,.1,1);will-change:transform}
+  .work-card::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(155,255,74,0.08),transparent 40%);opacity:0;transition:opacity 0.3s;pointer-events:none}
+  .work-card:hover::before{opacity:1}
+  .work-card:hover{border-color:rgba(155,255,74,0.3);transform:translateY(-4px)}
+  .work-inner{display:grid;grid-template-columns:120px 1fr 1.2fr auto;gap:40px;align-items:center}
+  .work-year{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:0.1em}
+  .work-name{font-size:clamp(22px,2.5vw,32px);font-weight:500;letter-spacing:-0.02em;line-height:1.1}
+  .work-name small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:0.1em;text-transform:uppercase;font-weight:400}
+  .work-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .work-tag{font-size:11px;padding:5px 12px;border:1px solid var(--line);border-radius:100px;color:var(--muted);font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,0.02)}
+  .work-actions{display:flex;flex-direction:column;gap:8px}
+  .work-btn{font-size:12px;padding:10px 18px;border:1px solid var(--line);border-radius:100px;color:var(--ink);transition:all 0.3s;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .work-btn:hover{background:var(--accent);color:#0a0c14;border-color:var(--accent)}
+  .work-btn.primary{background:rgba(155,255,74,0.1);color:var(--accent);border-color:rgba(155,255,74,0.3)}
+
+  /* Skills */
+  .skills{padding:140px 0;position:relative}
+  .skills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .skill-card{padding:32px;border:1px solid var(--line);border-radius:24px;background:var(--glass);backdrop-filter:blur(10px);transition:all 0.4s;position:relative;overflow:hidden}
+  .skill-card::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));transform:scaleX(0);transform-origin:left;transition:transform 0.4s}
+  .skill-card:hover{transform:translateY(-6px);background:rgba(255,255,255,0.06);border-color:rgba(155,255,74,0.2)}
+  .skill-card:hover::after{transform:scaleX(1)}
+  .skill-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em}
+  .skill-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(155,255,74,0.15),rgba(92,242,255,0.05));display:grid;place-items:center;margin:24px 0;border:1px solid var(--line)}
+  .skill-icon svg{width:24px;height:24px;color:var(--accent)}
+  .skill-name{font-size:20px;font-weight:500;letter-spacing:-0.01em;margin-bottom:12px;line-height:1.2}
+  .skill-name .italic{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent-2)}
+  .skill-desc{font-size:13px;line-height:1.6;color:var(--muted)}
+
+  /* CTA */
+  .cta-section{padding:160px 0;position:relative;text-align:center}
+  .cta-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(155,255,74,0.15),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(60px);z-index:0}
+  .cta-title{font-size:clamp(48px,8vw,120px);font-weight:500;line-height:0.95;letter-spacing:-0.04em;margin-bottom:32px;position:relative;z-index:2}
+  .cta-title .italic{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cta-sub{font-size:16px;color:var(--muted);margin-bottom:40px;max-width:500px;margin-inline:auto;position:relative;z-index:2}
+  .cta-button{display:inline-flex;align-items:center;gap:14px;padding:20px 36px;background:var(--accent);color:#0a0c14;border-radius:100px;font-size:15px;font-weight:600;transition:all 0.3s;position:relative;z-index:2;letter-spacing:-0.01em}
+  .cta-button:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 60px rgba(155,255,74,0.3)}
+  .cta-button .arrow{width:28px;height:28px;border-radius:50%;background:#0a0c14;color:var(--accent);display:grid;place-items:center;transition:transform 0.3s}
+  .cta-button:hover .arrow{transform:rotate(-45deg)}
+
+  /* Footer */
+  footer{padding:40px 0;border-top:1px solid var(--line);position:relative;z-index:2;background:rgba(5,6,10,0.6);backdrop-filter:blur(10px)}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+  .footer-logo{font-size:48px;font-weight:500;letter-spacing:-0.04em;line-height:1}
+  .footer-logo .italic{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent)}
+  .footer-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;text-align:right;line-height:1.8}
+  .footer-meta a{color:var(--accent)}
+
+  /* Parallax wrappers */
+  [data-parallax]{will-change:transform}
+
+  /* Reveal animations */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s cubic-bezier(.2,.7,.1,1),transform 0.8s cubic-bezier(.2,.7,.1,1)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  /* Responsive */
+  @media (max-width:900px){
+    nav .nav-link:not(.cta){display:none}
+    .status-bar{display:none}
+    .hero-bottom{grid-template-columns:1fr;gap:40px}
+    .about-grid{grid-template-columns:1fr;gap:40px}
+    .work-inner{grid-template-columns:1fr;gap:20px}
+    .skills-grid{grid-template-columns:1fr 1fr}
+    body{cursor:auto}
+    .cursor,.cursor-ring{display:none}
+  }
+  @media (max-width:600px){
+    .skills-grid{grid-template-columns:1fr}
+    .container{padding:0 20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<div class="bg-grid"></div>
+<div class="bg-noise"></div>
+<div class="orb orb-1" data-parallax="0.3"></div>
+<div class="orb orb-2" data-parallax="-0.2"></div>
+<div class="orb orb-3" data-parallax="0.4"></div>
+
+<nav>
+  <span class="logo">SYZ/</span>
+  <a class="nav-link" href="#work">Work</a>
+  <a class="nav-link" href="#about">About</a>
+  <a class="nav-link" href="#skills">Skills</a>
+  <a class="nav-link cta" href="#contact">Contact</a>
+</nav>
+
+<div class="status-bar">
+  <span class="status-dot"></span>
+  <span>AVAILABLE — YOGYAKARTA</span>
+  <span id="clock">00:00:00</span>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-meta reveal">
+      <span><span class="status-dot"></span>PORTFOLIO / 2026</span>
+      <span>UI · UX · MOTION</span>
+      <span>v.04 — INDEX</span>
+    </div>
+
+    <h1 class="hero-title reveal" data-parallax="-0.15">
+      <span class="word">Crafting</span>
+      <span class="word italic">exceptional</span><br>
+      <span class="word">user</span>
+      <span class="word stroke">experiences</span><br>
+      <span class="word">with</span>
+      <span class="word italic">design.</span>
+    </h1>
+
+    <div class="hero-bottom reveal">
+      <div class="hero-tags">
+        <span class="tag">◆ UI/UX Designer</span>
+        <span class="tag">◆ Website Designer</span>
+        <span class="tag">◆ Framer Developer</span>
+        <span class="tag">◆ Based in Yogyakarta</span>
+      </div>
+      <p class="hero-desc">
+        Translating business visions into intuitive digital experiences. Expertise in UI/UX, web development, and UX writing for impactful, future-ready results.
+      </p>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span class="marquee-item">FEATURED WORK</span>
+    <span class="marquee-item">SELECTED PROJECTS</span>
+    <span class="marquee-item">2024 — 2026</span>
+    <span class="marquee-item">FEATURED WORK</span>
+    <span class="marquee-item">SELECTED PROJECTS</span>
+    <span class="marquee-item">2024 — 2026</span>
+  </div>
+</div>
+
+<!-- WORK -->
+<section class="works" id="work">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-label">01 / Portfolio Index</div>
+        <h2 class="section-title">Selected <span class="italic">works</span></h2>
+      </div>
+      <p style="color:var(--muted);font-size:14px;max-width:340px;line-height:1.6">A curated selection of projects spanning fintech, hospitality, and SaaS — each crafted with research-led intent.</p>
+    </div>
+
+    <div class="works-grid">
+      <article class="work-card reveal">
+        <div class="work-inner">
+          <div class="work-year">2024 / 01</div>
+          <div class="work-name">My.pakarangan.id<small>Resort Booking · Service</small></div>
+          <div class="work-tags">
+            <span class="work-tag">User Research</span>
+            <span class="work-tag">UI Design</span>
+            <span class="work-tag">App Testing</span>
+            <span class="work-tag">Resort Enhancement</span>
+          </div>
+          <div class="work-actions">
+            <a class="work-btn primary" target="_blank" href="https://www.figma.com/proto/GqAnlyvTobHfrbLEjZAeLo/Finpro-Syahzani?page-id=507%3A8454&node-id=507-8455&p=f&viewport=703%2C-2008%2C0.7&t=pK5gdNlwbiZlnpZr-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=507%3A8455">Prototype →</a>
+            <a class="work-btn" target="_blank" href="https://drive.google.com/file/d/16DC417wyEEqbk1x6Llryy0r2dNYml-uZ/view?usp=sharing">Case Study →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="work-card reveal">
+        <div class="work-inner">
+          <div class="work-year">2024 / 02</div>
+          <div class="work-name">Bubu Mobile Banking<small>Personal Finance · Gen Z</small></div>
+          <div class="work-tags">
+            <span class="work-tag">Gen Z Finance</span>
+            <span class="work-tag">Digital Literacy</span>
+            <span class="work-tag">UI/UX Design</span>
+            <span class="work-tag">Finance App</span>
+          </div>
+          <div class="work-actions">
+            <a class="work-btn primary" target="_blank" href="https://www.figma.com/proto/AeH4kGmz4zQCpDy0rakrDW/UT?page-id=19%3A2&node-id=19-804&viewport=1088%2C1005%2C0.15&t=BJreB3aVjp5Frj9K-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=19%3A804">Prototype →</a>
+            <a class="work-btn" target="_blank" href="https://medium.com/@syahzanii/bubu-your-gen-z-financial-companion-35df432afd1b">Case Study →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="work-card reveal">
+        <div class="work-inner">
+          <div class="work-year">2024 / 03</div>
+          <div class="work-name">LinkAja UX Study<small>E-Wallet · Research</small></div>
+          <div class="work-tags">
+            <span class="work-tag">UX Research</span>
+            <span class="work-tag">E-Wallet</span>
+            <span class="work-tag">UI/UX Design</span>
+            <span class="work-tag">Feature Recs</span>
+          </div>
+          <div class="work-actions">
+            <a class="work-btn primary" target="_blank" href="https://medium.com/@syahzanii/linkaja-ux-research-case-study-bca848ce8349">Read Article →</a>
+            <a class="work-btn" target="_blank" href="https://medium.com/@syahzanii/linkaja-ux-research-case-study-bca848ce8349">Case Study →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="work-card reveal">
+        <div class="work-inner">
+          <div class="work-year">2025 / 04</div>
+          <div class="work-name">Dashboard Competition<small>SaaS · Analytics</small></div>
+          <div class="work-tags">
+            <span class="work-tag">Dashboard</span>
+            <span class="work-tag">Data Viz</span>
+            <span class="work-tag">SaaS Design</span>
+            <span class="work-tag">Admin Panel</span>
+          </div>
+          <div class="work-actions">
+            <a class="work-btn primary" target="_blank" href="https://www.figma.com/proto/Gj9TpBgB6SFsTOd1H21GKT/Hyge_Design-Test?node-id=82-6426&t=CS7zTAnjOosPAsIt-1&scaling=scale-down&content-scaling=fixed&page-id=30%3A3950&starting-point-node-id=82%3A6426">Prototype →</a>
+            <a class="work-btn" target="_blank" href="https://drive.google.com/drive/folders/1RHJ3BNSxe72hf0_vRRoc443a4T6Jdsta?usp=drive_link">Case Study →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="work-card reveal">
+        <div class="work-inner">
+          <div class="work-year">2024 / 05</div>
+          <div class="work-name">UX Writer Case Study<small>Digital Banking · Copy</small></div>
+          <div class="work-tags">
+            <span class="work-tag">UX Writer</span>
+            <span class="work-tag">Content Improvement</span>
+            <span class="work-tag">Digital Banking</span>
+            <span class="work-tag">Clear Messaging</span>
+          </div>
+          <div class="work-actions">
+            <a class="work-btn primary" target="_blank" href="https://www.figma.com/proto/K1iGS3SczyCjtDjxqZtLlw/Project-Aplikasi-Mbanking-usia-17-20-th?page-id=221%3A10226&node-id=221-14069&p=f&viewport=4016%2C750%2C0.55&t=Ae5feD6yGNb3285A-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=397%3A4286">Prototype →</a>
+            <a class="work-btn" target="_blank" href="https://medium.com/@syahzanii/ux-writer-case-study-bubu-mobile-banking-eb52fb5244b3">Case Study →</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-label">02 / About</div>
+        <h2 class="section-title">The <span class="italic">designer</span></h2>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-img reveal" data-parallax="0.08">
+        <div class="about-img-inner">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <span class="badge"><span class="status-dot"></span>SYAHZANI / 2026</span>
+          <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.5" style="color:#9bff4a">
+            <circle cx="100" cy="80" r="32"/>
+            <path d="M40 180 Q40 130 100 130 Q160 130 160 180"/>
+            <circle cx="100" cy="100" r="80" stroke-dasharray="2 4" opacity="0.5"/>
+            <circle cx="100" cy="100" r="95" stroke-dasharray="1 6" opacity="0.3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="about-content reveal">
+        <h3>Hi, I'm <span class="italic">Syahzani</span> — a passionate UI/UX designer dedicated to creating intuitive digital experiences.</h3>
+        <p>My passion for intuitive design, seamless user journeys, and clear communication shines through in my work. I'm on the cutting edge of UI/UX best practices, web technologies, and persuasive UX writing — bringing holistic digital visions to life.</p>
+        <p>Though my methods may be unconventional, my dedication is unparalleled. I thrive on finding "unexpected solutions" and believe that with the right perspective, digital experiences can elevate both business goals and the human experience.</p>
+        <a class="resume-btn" target="_blank" href="https://docs.google.com/document/d/10ioNyOQcy-Ic_LF_f5akZMWxFlM9IZ3E/edit?usp=sharing&ouid=101036312453371648207&rtpof=true&sd=true">
+          Download Resume
+          <span class="arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills" id="skills">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-label">03 / Capabilities</div>
+        <h2 class="section-title">My <span class="italic">skill</span> set</h2>
+      </div>
+      <p style="color:var(--muted);font-size:14px;max-width:340px;line-height:1.6">Four core practices — synthesized into every product I ship.</p>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-num">001 /</div>
+        <div class="skill-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </div>
+        <div class="skill-name">User <span class="italic">Research</span></div>
+        <p class="skill-desc">Understand real user needs through interviews, surveys, and usability tests. Great design starts with empathy and insight.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-num">002 /</div>
+        <div class="skill-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="skill-name">Wireframe & <span class="italic">Prototype</span></div>
+        <p class="skill-desc">Visualize user journeys with low- to high-fidelity wireframes. Build interactive prototypes that bring ideas to life.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-num">003 /</div>
+        <div class="skill-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+        </div>
+        <div class="skill-name">Visual <span class="italic">Design</span></div>
+        <p class="skill-desc">Design clean, engaging interfaces with consistent typography, spacing, and colors — turning usability into beauty.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-num">004 /</div>
+        <div class="skill-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+        </div>
+        <div class="skill-name">UX <span class="italic">Writing</span></div>
+        <p class="skill-desc">Craft words that guide, inform, and connect. Every label, CTA, and message matters in shaping user experience.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-glow"></div>
+  <div class="container">
+    <h2 class="cta-title reveal">Let's build the <span class="italic">future</span><br>together.</h2>
+    <p class="cta-sub reveal">Open for freelance, collaborations, and full-time opportunities. Let's make something exceptional.</p>
+    <a class="cta-button reveal" href="mailto:syahzanii@gmail.com">
+      Start a project
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">SY<span class="italic">A</span>HZ<span class="italic">A</span>NI</div>
+      <div class="footer-meta">
+        © 2026 — ALL RIGHTS RESERVED<br>
+        DESIGNED · BUILT IN YOGYAKARTA<br>
+        <a href="mailto:syahzanii@gmail.com">SYAHZANII@GMAIL.COM</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Clock
+  const clock = document.getElementById('clock');
+  function tick(){
+    const d = new Date();
+    clock.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+  }
+  tick(); setInterval(tick,1000);
+
+  // Custom cursor
+  const cursor = document.querySelector('.cursor');
+  const ring = document.querySelector('.cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  window.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.transform=`translate(${mx-5}px,${my-5}px)`;});
+  function ringFollow(){ rx+=(mx-rx-20)*0.15; ry+=(my-ry-20)*0.15; ring.style.transform=`translate(${rx}px,${ry}px)`; requestAnimationFrame(ringFollow);}
+  ringFollow();
+  document.querySelectorAll('a, button, .work-card, .skill-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ ring.style.width='60px'; ring.style.height='60px'; ring.style.borderColor='var(--accent-2)'; });
+    el.addEventListener('mouseleave',()=>{ ring.style.width='40px'; ring.style.height='40px'; ring.style.borderColor='var(--accent)'; });
+  });
+
+  // Parallax (scroll-based)
+  const parallaxEls = document.querySelectorAll('[data-parallax]');
+  let scrollY = 0, targetY = 0;
+  window.addEventListener('scroll',()=>{ targetY = window.scrollY; });
+  function parallaxLoop(){
+    scrollY += (targetY-scrollY)*0.1;
+    parallaxEls.forEach(el=>{
+      const speed = parseFloat(el.dataset.parallax)||0;
+      el.style.transform = `translate3d(0, ${scrollY*speed}px, 0)`;
+    });
+    requestAnimationFrame(parallaxLoop);
+  }
+  parallaxLoop();
+
+  // Orb mouse-parallax
+  document.addEventListener('mousemove', (e)=>{
+    const cx = (e.clientX/window.innerWidth - 0.5);
+    const cy = (e.clientY/window.innerHeight - 0.5);
+    document.querySelector('.orb-1').style.transform += '';
+    document.querySelectorAll('.orb').forEach((o,i)=>{
+      const s = (i+1)*15;
+      o.style.marginLeft = (cx*s)+'px';
+      o.style.marginTop = (cy*s)+'px';
+    });
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:0.15});
+  reveals.forEach(el=>io.observe(el));
+
+  // Work card mouse glow
+  document.querySelectorAll('.work-card').forEach(card=>{
+    card.addEventListener('mousemove',e=>{
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+      card.style.setProperty('--my',(e.clientY-r.top)+'px');
+    });
+  });
+</script>
+</body>
+</html>
